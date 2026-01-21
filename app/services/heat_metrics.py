@@ -348,3 +348,82 @@ class HeatMetricsCalculator:
             peak_temp_celsius=max(temps),
             avg_temp_celsius=sum(temps) / len(temps),
         )
+
+    def _find_hottest_day(
+        self,
+        daily_temps: list[DailyTemperature]
+    ) -> DailyTemperature | None:
+        """Find the single hottest day in the dataset."""
+        valid_temps = [
+            t for t in daily_temps
+            if not math.isnan(t.temp_max_celsius)
+        ]
+        if not valid_temps:
+            return None
+        return max(valid_temps, key=lambda t: t.temp_max_celsius)
+
+    def _assess_data_quality(
+        self,
+        daily_temps: list[DailyTemperature]
+    ) -> str:
+        """Assess data quality based on years of data.
+
+        Returns:
+            'good': 30+ years of data
+            'partial': 10-30 years of data
+            'insufficient': <10 years of data
+        """
+        valid_temps = [
+            t for t in daily_temps
+            if not math.isnan(t.temp_max_celsius)
+        ]
+        if not valid_temps:
+            return "insufficient"
+
+        first_date = min(t.date for t in valid_temps)
+        last_date = max(t.date for t in valid_temps)
+        years = (last_date - first_date).days / 365.25
+
+        if years >= 30:
+            return "good"
+        elif years >= 10:
+            return "partial"
+        else:
+            return "insufficient"
+
+    def calculate(
+        self,
+        historical_weather: HistoricalWeatherResult
+    ) -> HeatMetrics:
+        """Calculate all heat metrics from historical weather data.
+
+        Orchestrates all metric calculations and returns a complete
+        HeatMetrics object.
+
+        Args:
+            historical_weather: HistoricalWeatherResult from Open-Meteo.
+
+        Returns:
+            HeatMetrics with all calculated metrics and data quality indicator.
+        """
+        daily_temps = historical_weather.daily_temperatures
+
+        return HeatMetrics(
+            extreme_heat_days=self.count_extreme_heat_days(daily_temps),
+            temperature_trend=self.calculate_trend(daily_temps),
+            heat_waves=self.detect_heat_waves(daily_temps),
+            hottest_day=self._find_hottest_day(daily_temps),
+            data_quality=self._assess_data_quality(daily_temps),
+        )
+
+
+# Module-level singleton
+_calculator: HeatMetricsCalculator | None = None
+
+
+def get_heat_metrics_calculator() -> HeatMetricsCalculator:
+    """Get the singleton HeatMetricsCalculator instance."""
+    global _calculator
+    if _calculator is None:
+        _calculator = HeatMetricsCalculator()
+    return _calculator
