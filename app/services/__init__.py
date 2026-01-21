@@ -18,6 +18,27 @@ from app.services.climate_data import (
     SURFACE_TEMP_TTL_HOURS,
     HISTORICAL_WEATHER_TTL_HOURS,
 )
+from app.services.heat_metrics import (
+    HeatMetricsCalculator,
+    HeatMetrics,
+    ExtremeHeatDays,
+    HeatWave,
+    TemperatureTrend,
+    get_heat_metrics_calculator,
+)
+from app.services.risk_calculator import (
+    RiskCalculator,
+    RiskAssessmentResult,
+    get_risk_calculator,
+    WEIGHTS,
+    BENCHMARKS,
+    HEALTH_CATEGORIES,
+    MODEL_VERSION,
+)
+from app.services.risk_assessment import (
+    RiskAssessmentService,
+    get_risk_assessment_service,
+)
 
 __all__ = [
     "normalize_address",
@@ -32,4 +53,22 @@ __all__ = [
     "get_climate_data_service",
     "SURFACE_TEMP_TTL_HOURS",
     "HISTORICAL_WEATHER_TTL_HOURS",
+    # Heat metrics
+    "HeatMetricsCalculator",
+    "HeatMetrics",
+    "ExtremeHeatDays",
+    "HeatWave",
+    "TemperatureTrend",
+    "get_heat_metrics_calculator",
+    # Risk calculator
+    "RiskCalculator",
+    "RiskAssessmentResult",
+    "get_risk_calculator",
+    "WEIGHTS",
+    "BENCHMARKS",
+    "HEALTH_CATEGORIES",
+    "MODEL_VERSION",
+    # Risk assessment service
+    "RiskAssessmentService",
+    "get_risk_assessment_service",
 ]
