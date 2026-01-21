@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-21)
 
 **Core value:** Accurate Heat Risk Score calculation from real climate data
-**Current focus:** Phase 3 — Climate Data (ready to start)
+**Current focus:** Phase 3 — Climate Data (in progress)
 
 ## Current Position
 
-Phase: 2 of 5 (Geocoding) - COMPLETE
-Plan: 3 of 3 complete
-Status: Phase 2 complete, ready for Phase 3
-Last activity: 2026-01-21 — Completed 02-03-PLAN.md
+Phase: 3 of 5 (Climate Data)
+Plan: 1 of 3 complete
+Status: In progress
+Last activity: 2026-01-21 — Completed 03-01-PLAN.md
 
-Progress: █████░░░░░ 50%
+Progress: ██████░░░░ 60%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
-- Average duration: ~4 minutes
-- Total execution time: ~0.33 hours
+- Total plans completed: 6
+- Average duration: ~3.7 minutes
+- Total execution time: ~0.37 hours
 
 **By Phase:**
 
@@ -29,9 +29,10 @@ Progress: █████░░░░░ 50%
 |-------|-------|-------|----------|
 | 1 | 2/2 | ~10m | ~5m |
 | 2 | 3/3 | ~11m | ~3.7m |
+| 3 | 1/3 | ~3m | ~3m |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (5m), 02-01 (3m), 02-02 (4m), 02-03 (4m)
+- Last 5 plans: 02-01 (3m), 02-02 (4m), 02-03 (4m), 03-01 (3m)
 - Trend: Stable velocity
 
 ## Accumulated Context
@@ -48,6 +49,8 @@ Progress: █████░░░░░ 50%
 | D006 | Use Unicode NFC normalization for address keys | Consistent encoding ensures cache hits for equivalent addresses | 02-02 |
 | D007 | Repository layer for database operations | Separates data access from business logic, enables mocking in tests | 02-02 |
 | D008 | Use httpx for Google Maps HTTP client | Already in dependencies, async-native, cleaner API than alternatives | 02-03 |
+| D009 | Use httpx Timeout(30.0, connect=10.0) for Open-Meteo | Longer read timeout for potentially large historical data responses | 03-01 |
+| D010 | NaN for missing temperature values | Consistent handling of null/missing data in API responses | 03-01 |
 
 ### Pending Todos
 
@@ -60,7 +63,7 @@ None.
 ## Session Continuity
 
 Last session: 2026-01-21
-Stopped at: Completed 02-03-PLAN.md (Phase 2 complete)
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
 
 **Phase 1 Summary:**
@@ -81,7 +84,12 @@ Resume file: None
 - GEO-05: Google Maps fallback (complete - 02-03)
 - GEO-06: Riyadh bounds validation (complete - 02-03)
 
-**Phase 3 Next:**
-- Climate data integration (Sentinel Hub, CHIRPS, ERA5)
-- Temperature and precipitation retrieval
-- Heat risk calculations
+**Phase 3 Summary:**
+- 03-01: Open-Meteo client for historical weather (5 tasks) - COMPLETE
+- 03-02: Climate data processing and storage - PENDING
+- 03-03: Heat risk calculation service - PENDING
+
+**Phase 3 Requirements:**
+- DATA-01: Historical weather from Open-Meteo (partial - 03-01)
+- DATA-04: Rate limit handling with retry (partial - 03-01)
+- DATA-06: Celsius temperature unit (complete - 03-01)
