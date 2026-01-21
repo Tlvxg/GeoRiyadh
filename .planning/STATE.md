@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-21)
 ## Current Position
 
 Phase: 2 of 5 (Geocoding)
-Plan: 1 of 3 complete
+Plan: 2 of 3 complete
 Status: In progress
-Last activity: 2026-01-21 — Completed 02-01-PLAN.md
+Last activity: 2026-01-21 — Completed 02-02-PLAN.md
 
-Progress: ███░░░░░░░ 30%
+Progress: ████░░░░░░ 40%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: ~4 minutes
-- Total execution time: ~0.2 hours
+- Total execution time: ~0.25 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1 | 2/2 | ~10m | ~5m |
-| 2 | 1/3 | ~3m | ~3m |
+| 2 | 2/3 | ~7m | ~3.5m |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (6m), 01-02 (5m), 02-01 (3m)
+- Last 5 plans: 01-01 (6m), 01-02 (5m), 02-01 (3m), 02-02 (4m)
 - Trend: Stable velocity
 
 ## Accumulated Context
@@ -45,6 +45,8 @@ Progress: ███░░░░░░░ 30%
 | D003 | PostGIS GEOGRAPHY type with SRID 4326 | WGS84 standard for GPS coordinates | 01-02 |
 | D004 | Use module-level singleton pattern for NominatimClient | Consistent with Supabase client pattern from Phase 1 | 02-01 |
 | D005 | asyncio.Lock for rate limiting | Thread-safe, works with async/await pattern | 02-01 |
+| D006 | Use Unicode NFC normalization for address keys | Consistent encoding ensures cache hits for equivalent addresses | 02-02 |
+| D007 | Repository layer for database operations | Separates data access from business logic, enables mocking in tests | 02-02 |
 
 ### Pending Todos
 
@@ -57,7 +59,7 @@ None.
 ## Session Continuity
 
 Last session: 2026-01-21
-Stopped at: Completed 02-01-PLAN.md
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None
 
 **Phase 1 Summary:**
@@ -67,13 +69,13 @@ Resume file: None
 
 **Phase 2 Progress:**
 - 02-01: Nominatim client with rate limiting (4 tasks) - COMPLETE
-- 02-02: Address normalization and caching (5 tasks) - PENDING
+- 02-02: Address normalization and caching (5 tasks) - COMPLETE
 - 02-03: Google Maps fallback and validation (6 tasks) - PENDING
 
 **Phase 2 Requirements:**
-- GEO-01: Geocode via Nominatim (partial - 02-01)
-- GEO-02: Arabic and English support
-- GEO-03: Address normalization
-- GEO-04: Permanent caching
-- GEO-05: Google Maps fallback
-- GEO-06: Riyadh bounds validation
+- GEO-01: Geocode via Nominatim (complete - 02-01)
+- GEO-02: Arabic and English support (partial - 02-02)
+- GEO-03: Address normalization (complete - 02-02)
+- GEO-04: Permanent caching (complete - 02-02)
+- GEO-05: Google Maps fallback (pending - 02-03)
+- GEO-06: Riyadh bounds validation (pending - 02-03)
