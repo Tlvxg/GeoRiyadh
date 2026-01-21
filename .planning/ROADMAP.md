@@ -114,7 +114,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/2 | Not started | - |
+| 1. Foundation | 0/2 | Planned | - |
 | 2. Geocoding | 0/3 | Not started | - |
 | 3. Climate Data | 0/3 | Not started | - |
 | 4. Risk Calculation | 0/2 | Not started | - |
