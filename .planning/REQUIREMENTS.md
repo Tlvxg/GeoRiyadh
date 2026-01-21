@@ -37,11 +37,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Data Storage
 
-- [ ] **DB-01**: System stores properties with coordinates in PostgreSQL
-- [ ] **DB-02**: System uses PostGIS extension for geospatial queries
-- [ ] **DB-03**: System stores heat data with source tracking in JSONB
-- [ ] **DB-04**: System stores risk assessments with model version
-- [ ] **DB-05**: System connects to Supabase managed PostgreSQL
+- [x] **DB-01**: System stores properties with coordinates in PostgreSQL
+- [x] **DB-02**: System uses PostGIS extension for geospatial queries
+- [x] **DB-03**: System stores heat data with source tracking in JSONB
+- [x] **DB-04**: System stores risk assessments with model version
+- [x] **DB-05**: System connects to Supabase managed PostgreSQL
 
 ### API Endpoint
 
@@ -114,11 +114,11 @@ Which phases cover which requirements. Updated by create-roadmap.
 | RISK-05 | Phase 4 | Pending |
 | RISK-06 | Phase 4 | Pending |
 | RISK-07 | Phase 4 | Pending |
-| DB-01 | Phase 1 | Pending |
-| DB-02 | Phase 1 | Pending |
-| DB-03 | Phase 1 | Pending |
-| DB-04 | Phase 1 | Pending |
-| DB-05 | Phase 1 | Pending |
+| DB-01 | Phase 1 | Complete |
+| DB-02 | Phase 1 | Complete |
+| DB-03 | Phase 1 | Complete |
+| DB-04 | Phase 1 | Complete |
+| DB-05 | Phase 1 | Complete |
 | API-01 | Phase 5 | Pending |
 | API-02 | Phase 5 | Pending |
 | API-03 | Phase 5 | Pending |
@@ -132,4 +132,4 @@ Which phases cover which requirements. Updated by create-roadmap.
 
 ---
 *Requirements defined: 2026-01-21*
-*Last updated: 2026-01-21 after roadmap creation*
+*Last updated: 2026-01-21 after Phase 1 completion*

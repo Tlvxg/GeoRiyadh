@@ -10,7 +10,7 @@ Build a backend API that calculates Heat Risk Scores for Riyadh properties. The 
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Foundation** - Database schema and project setup
+- [x] **Phase 1: Foundation** - Database schema and project setup
 - [ ] **Phase 2: Geocoding** - Address to coordinates with caching
 - [ ] **Phase 3: Climate Data** - Weather and satellite data integration
 - [ ] **Phase 4: Risk Calculation** - Heat Risk Score algorithm
@@ -32,8 +32,8 @@ Build a backend API that calculates Heat Risk Scores for Riyadh properties. The 
 **Plans**: TBD
 
 Plans:
-- [ ] 01-01: Project setup and Supabase connection
-- [ ] 01-02: Database schema and migrations
+- [x] 01-01: Project setup and Supabase connection
+- [x] 01-02: Database schema and migrations
 
 ### Phase 2: Geocoding
 **Goal**: Address to coordinates with caching and fallback
@@ -114,7 +114,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/2 | Planned | - |
+| 1. Foundation | 2/2 | Complete | 2026-01-21 |
 | 2. Geocoding | 0/3 | Not started | - |
 | 3. Climate Data | 0/3 | Not started | - |
 | 4. Risk Calculation | 0/2 | Not started | - |
@@ -122,4 +122,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 ---
 *Roadmap created: 2026-01-21*
-*Last updated: 2026-01-21 after initial creation*
+*Last updated: 2026-01-21 after Phase 1 completion*
