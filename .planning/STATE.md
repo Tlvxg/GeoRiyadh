@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-21)
 
 **Core value:** Accurate Heat Risk Score calculation from real climate data
-**Current focus:** Phase 4 — Risk Calculation (in progress)
+**Current focus:** Phase 4 — Risk Calculation (COMPLETE)
 
 ## Current Position
 
 Phase: 4 of 5 (Risk Calculation)
-Plan: 1 of 2 complete
-Status: In progress
-Last activity: 2026-01-21 — Completed 04-01-PLAN.md (Heat Metrics Calculation)
+Plan: 2 of 2 complete
+Status: Phase complete
+Last activity: 2026-01-21 — Completed 04-02-PLAN.md (Risk Score Algorithm)
 
-Progress: █████████░ 90%
+Progress: ██████████ 100% (Phase 4 complete, ready for Phase 5)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
-- Average duration: ~4 minutes
-- Total execution time: ~0.62 hours
+- Total plans completed: 10
+- Average duration: ~4.3 minutes
+- Total execution time: ~0.72 hours
 
 **By Phase:**
 
@@ -30,10 +30,10 @@ Progress: █████████░ 90%
 | 1 | 2/2 | ~10m | ~5m |
 | 2 | 3/3 | ~11m | ~3.7m |
 | 3 | 3/3 | ~12m | ~4m |
-| 4 | 1/2 | ~5m | ~5m |
+| 4 | 2/2 | ~11m | ~5.5m |
 
 **Recent Trend:**
-- Last 5 plans: 03-01 (3m), 03-02 (5m), 03-03 (4m), 04-01 (5m)
+- Last 5 plans: 03-02 (5m), 03-03 (4m), 04-01 (5m), 04-02 (6m)
 - Trend: Stable velocity
 
 ## Accumulated Context
@@ -60,6 +60,9 @@ Progress: █████████░ 90%
 | D016 | Use numpy.polyfit for linear regression | Simple, efficient, already available as dependency | 04-01 |
 | D017 | 30 days minimum for annual average | Prevents skewed averages from partial years | 04-01 |
 | D018 | Trend significant threshold: 0.1C/decade | Standard climatological significance threshold | 04-01 |
+| D019 | Weighted component scoring (35/25/20/20) | Heat frequency most health-relevant, surface temp optional | 04-02 |
+| D020 | Riyadh-specific benchmarks for normalization | 45C threshold common, 30-90 days/year typical range | 04-02 |
+| D021 | Confidence based on data quality | More data = more confidence (0.60-0.90 base + bonuses) | 04-02 |
 
 ### Pending Todos
 
@@ -73,7 +76,7 @@ None.
 ## Session Continuity
 
 Last session: 2026-01-21
-Stopped at: Completed 04-01-PLAN.md
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None
 
 **Phase 1 Summary:**
@@ -109,13 +112,18 @@ Resume file: None
 
 **Phase 4 Summary:**
 - 04-01: Heat metrics calculation (5 tasks) - COMPLETE
-- 04-02: Risk score algorithm - PENDING
+- 04-02: Risk score algorithm (6 tasks) - COMPLETE
 
 **Phase 4 Requirements:**
+- RISK-01: 0-100 risk score (complete - 04-02)
 - RISK-02: Extreme heat days at thresholds (complete - 04-01)
 - RISK-03: Temperature trend C/decade (complete - 04-01)
+- RISK-04: Health impact category (complete - 04-02)
+- RISK-05: Confidence level (complete - 04-02)
+- RISK-06: Risk factors breakdown (complete - 04-02)
 - RISK-07: Heat wave detection (complete - 04-01)
-- RISK-01: 0-100 risk score - PENDING (04-02)
-- RISK-04: UHI adjustment - PENDING (04-02)
-- RISK-05: Confidence level - PENDING (04-02)
-- RISK-06: Risk factors breakdown - PENDING (04-02)
+
+**Phase 5: API Endpoints (NEXT)**
+- Ready to implement FastAPI endpoints
+- RiskAssessmentService available for assess_property workflow
+- All backend services complete and tested
