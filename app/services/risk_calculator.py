@@ -62,3 +62,207 @@ BENCHMARKS = {
 
 # Model version for tracking algorithm changes
 MODEL_VERSION = "1.0.0"
+
+# Riyadh summer mean LST (Land Surface Temperature) for anomaly calculation
+RIYADH_SUMMER_MEAN_LST = 35.0
+
+
+class RiskCalculator:
+    """Calculates Heat Risk Score from climate metrics.
+
+    Uses weighted component scoring to produce a 0-100 risk score,
+    with breakdown by factor and confidence assessment.
+
+    Example:
+        calculator = get_risk_calculator()
+        result = calculator.calculate_risk(heat_metrics, surface_temp)
+    """
+
+    def _normalize_to_score(
+        self,
+        value: float,
+        low: float,
+        high: float
+    ) -> float:
+        """Normalize a value to 0-100 scale using benchmarks.
+
+        Values at or below 'low' map to 0.
+        Values at or above 'high' map to 100.
+        Values in between scale linearly.
+
+        Args:
+            value: The raw value to normalize
+            low: Low benchmark (maps to score 0)
+            high: High benchmark (maps to score 100)
+
+        Returns:
+            Normalized score clamped to [0, 100]
+        """
+        if high <= low:
+            return 0.0
+
+        normalized = (value - low) / (high - low) * 100
+        return max(0.0, min(100.0, normalized))
+
+    def _score_extreme_heat_frequency(
+        self,
+        extreme_heat_days: "ExtremeHeatDays"
+    ) -> tuple[float, dict]:
+        """Score based on extreme heat day frequency.
+
+        Uses days above 45C as the primary metric since this is the
+        most health-relevant threshold for Riyadh.
+
+        Args:
+            extreme_heat_days: ExtremeHeatDays from HeatMetrics
+
+        Returns:
+            Tuple of (score 0-100, breakdown dict)
+        """
+        # Primary metric: average days per year above 45C
+        days_45c = extreme_heat_days.avg_days_above_45c_per_year
+
+        score = self._normalize_to_score(
+            days_45c,
+            BENCHMARKS["days_above_45c_low"],
+            BENCHMARKS["days_above_45c_high"]
+        )
+
+        breakdown = {
+            "avg_days_above_45c_per_year": round(days_45c, 1),
+            "days_above_40c_total": extreme_heat_days.days_above_40c,
+            "days_above_45c_total": extreme_heat_days.days_above_45c,
+            "days_above_48c_total": extreme_heat_days.days_above_48c,
+            "days_above_50c_total": extreme_heat_days.days_above_50c,
+            "total_days_analyzed": extreme_heat_days.total_days_analyzed,
+            "raw_score": round(score, 1),
+        }
+
+        return score, breakdown
+
+    def _score_heat_wave_severity(
+        self,
+        heat_waves: list["HeatWave"],
+        years: int
+    ) -> tuple[float, dict]:
+        """Score based on heat wave frequency and intensity.
+
+        Considers both annual frequency and average intensity of heat waves.
+
+        Args:
+            heat_waves: List of detected heat waves
+            years: Number of years of data
+
+        Returns:
+            Tuple of (score 0-100, breakdown dict)
+        """
+        if years <= 0:
+            return 0.0, {"waves_per_year": 0, "raw_score": 0}
+
+        waves_per_year = len(heat_waves) / years
+
+        # Primary score based on frequency
+        score = self._normalize_to_score(
+            waves_per_year,
+            BENCHMARKS["heat_waves_low"],
+            BENCHMARKS["heat_waves_high"]
+        )
+
+        # Calculate average duration and peak temp if waves exist
+        if heat_waves:
+            avg_duration = sum(w.duration_days for w in heat_waves) / len(heat_waves)
+            max_peak = max(w.peak_temp_celsius for w in heat_waves)
+            avg_peak = sum(w.peak_temp_celsius for w in heat_waves) / len(heat_waves)
+        else:
+            avg_duration = 0
+            max_peak = 0
+            avg_peak = 0
+
+        breakdown = {
+            "heat_wave_count": len(heat_waves),
+            "waves_per_year": round(waves_per_year, 2),
+            "avg_duration_days": round(avg_duration, 1),
+            "max_peak_temp_celsius": round(max_peak, 1),
+            "avg_peak_temp_celsius": round(avg_peak, 1),
+            "raw_score": round(score, 1),
+        }
+
+        return score, breakdown
+
+    def _score_temperature_trend(
+        self,
+        trend: "TemperatureTrend"
+    ) -> tuple[float, dict]:
+        """Score based on warming rate.
+
+        Higher warming trends indicate accelerating climate risk.
+
+        Args:
+            trend: TemperatureTrend from HeatMetrics
+
+        Returns:
+            Tuple of (score 0-100, breakdown dict)
+        """
+        # Use absolute warming rate (cooling doesn't reduce risk from heat)
+        warming_rate = abs(trend.warming_rate_per_decade)
+
+        score = self._normalize_to_score(
+            warming_rate,
+            BENCHMARKS["trend_low"],
+            BENCHMARKS["trend_high"]
+        )
+
+        breakdown = {
+            "warming_rate_c_per_decade": round(trend.warming_rate_per_decade, 3),
+            "baseline_avg_max_celsius": round(trend.baseline_avg_max, 1),
+            "recent_avg_max_celsius": round(trend.recent_avg_max, 1),
+            "years_analyzed": trend.years_analyzed,
+            "trend_significant": trend.trend_significant,
+            "raw_score": round(score, 1),
+        }
+
+        return score, breakdown
+
+    def _score_surface_temperature(
+        self,
+        surface_temp: "SurfaceTemperatureResult | None",
+        regional_mean: float = RIYADH_SUMMER_MEAN_LST
+    ) -> tuple[float, dict]:
+        """Score based on surface temperature anomaly.
+
+        Surface temperature above regional mean indicates Urban Heat Island
+        effect, increasing local heat risk.
+
+        Args:
+            surface_temp: SurfaceTemperatureResult or None if unavailable
+            regional_mean: Regional summer mean LST (default: Riyadh's 35C)
+
+        Returns:
+            Tuple of (score 0-100, breakdown dict)
+        """
+        if surface_temp is None:
+            return 0.0, {
+                "surface_temp_celsius": None,
+                "anomaly_celsius": None,
+                "data_quality": "unavailable",
+                "raw_score": 0,
+            }
+
+        anomaly = surface_temp.surface_temp_celsius - regional_mean
+
+        score = self._normalize_to_score(
+            anomaly,
+            BENCHMARKS["surface_anomaly_low"],
+            BENCHMARKS["surface_anomaly_high"]
+        )
+
+        breakdown = {
+            "surface_temp_celsius": round(surface_temp.surface_temp_celsius, 1),
+            "regional_mean_celsius": round(regional_mean, 1),
+            "anomaly_celsius": round(anomaly, 1),
+            "measurement_date": surface_temp.measurement_date.isoformat(),
+            "data_quality": surface_temp.data_quality,
+            "raw_score": round(score, 1),
+        }
+
+        return score, breakdown
