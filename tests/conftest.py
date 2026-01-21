@@ -1,6 +1,11 @@
 """Pytest configuration and shared fixtures."""
 
+import os
 import pytest
+
+# Set test environment variables before any app imports
+os.environ.setdefault("SUPABASE_URL", "https://test.supabase.co")
+os.environ.setdefault("SUPABASE_KEY", "test-key")
 
 
 @pytest.fixture
