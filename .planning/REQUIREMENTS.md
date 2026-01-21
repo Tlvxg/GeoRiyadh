@@ -27,13 +27,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Risk Calculation
 
-- [ ] **RISK-01**: System calculates Heat Risk Score (0-100 scale)
-- [ ] **RISK-02**: System counts extreme heat days at Riyadh thresholds (40C, 45C, 48C, 50C)
-- [ ] **RISK-03**: System calculates temperature trend (C per decade)
-- [ ] **RISK-04**: System assigns health impact category (Low/Moderate/High/Very High/Extreme)
-- [ ] **RISK-05**: System provides risk factor breakdown (what contributes to score)
-- [ ] **RISK-06**: System provides confidence score for each assessment
-- [ ] **RISK-07**: System detects heat waves (3+ consecutive days above 45C threshold)
+- [x] **RISK-01**: System calculates Heat Risk Score (0-100 scale)
+- [x] **RISK-02**: System counts extreme heat days at Riyadh thresholds (40C, 45C, 48C, 50C)
+- [x] **RISK-03**: System calculates temperature trend (C per decade)
+- [x] **RISK-04**: System assigns health impact category (Low/Moderate/High/Very High/Extreme)
+- [x] **RISK-05**: System provides risk factor breakdown (what contributes to score)
+- [x] **RISK-06**: System provides confidence score for each assessment
+- [x] **RISK-07**: System detects heat waves (3+ consecutive days above 45C threshold)
 
 ### Data Storage
 
@@ -107,13 +107,13 @@ Which phases cover which requirements. Updated by create-roadmap.
 | DATA-04 | Phase 3 | Complete |
 | DATA-05 | Phase 3 | Complete |
 | DATA-06 | Phase 3 | Complete |
-| RISK-01 | Phase 4 | Pending |
-| RISK-02 | Phase 4 | Pending |
-| RISK-03 | Phase 4 | Pending |
-| RISK-04 | Phase 4 | Pending |
-| RISK-05 | Phase 4 | Pending |
-| RISK-06 | Phase 4 | Pending |
-| RISK-07 | Phase 4 | Pending |
+| RISK-01 | Phase 4 | Complete |
+| RISK-02 | Phase 4 | Complete |
+| RISK-03 | Phase 4 | Complete |
+| RISK-04 | Phase 4 | Complete |
+| RISK-05 | Phase 4 | Complete |
+| RISK-06 | Phase 4 | Complete |
+| RISK-07 | Phase 4 | Complete |
 | DB-01 | Phase 1 | Complete |
 | DB-02 | Phase 1 | Complete |
 | DB-03 | Phase 1 | Complete |
@@ -132,4 +132,4 @@ Which phases cover which requirements. Updated by create-roadmap.
 
 ---
 *Requirements defined: 2026-01-21*
-*Last updated: 2026-01-21 after Phase 3 completion*
+*Last updated: 2026-01-21 after Phase 4 completion*
