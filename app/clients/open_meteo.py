@@ -65,15 +65,19 @@ class OpenMeteoClient:
         latitude: float,
         longitude: float,
         start_date: date,
-        end_date: date
+        end_date: date,
+        max_retries: int = 3
     ) -> HistoricalWeatherResult:
-        """Fetch historical daily temperature data.
+        """Fetch historical daily temperature data with retry.
+
+        Implements exponential backoff on transient failures.
 
         Args:
             latitude: Location latitude (e.g., 24.7)
             longitude: Location longitude (e.g., 46.7)
             start_date: Start of period (inclusive)
             end_date: End of period (inclusive)
+            max_retries: Maximum retry attempts (default: 3)
 
         Returns:
             HistoricalWeatherResult with daily max/min temperatures
@@ -93,28 +97,46 @@ class OpenMeteoClient:
             "timezone": "Asia/Riyadh"
         }
 
-        try:
-            response = await client.get(self.BASE_URL, params=params)
+        last_error = None
+        for attempt in range(max_retries):
+            try:
+                async with self._lock:  # Serialize requests
+                    response = await client.get(self.BASE_URL, params=params)
 
-            if response.status_code == 429:
-                raise RateLimitError(
-                    "Open-Meteo rate limit exceeded",
-                    retry_after=60
-                )
+                if response.status_code == 429:
+                    retry_after = int(response.headers.get("Retry-After", 60))
+                    if attempt < max_retries - 1:
+                        await asyncio.sleep(retry_after)
+                        continue
+                    raise RateLimitError(
+                        "Open-Meteo rate limit exceeded",
+                        retry_after=retry_after
+                    )
 
-            response.raise_for_status()
-            data = response.json()
+                response.raise_for_status()
+                data = response.json()
 
-            return self._parse_response(data, start_date, end_date)
+                return self._parse_response(data, start_date, end_date)
 
-        except httpx.TimeoutException as e:
-            raise ClimateDataError(f"Open-Meteo timeout: {e}")
-        except httpx.HTTPStatusError as e:
-            raise ClimateDataError(f"Open-Meteo HTTP error: {e}")
-        except Exception as e:
-            if isinstance(e, (ClimateDataError, RateLimitError)):
-                raise
-            raise ClimateDataError(f"Open-Meteo error: {e}")
+            except httpx.TimeoutException as e:
+                last_error = ClimateDataError(f"Open-Meteo timeout: {e}")
+                if attempt < max_retries - 1:
+                    await asyncio.sleep(2 ** attempt)  # Exponential backoff
+                    continue
+                raise last_error
+            except httpx.HTTPStatusError as e:
+                if e.response.status_code >= 500:
+                    last_error = ClimateDataError(f"Open-Meteo server error: {e}")
+                    if attempt < max_retries - 1:
+                        await asyncio.sleep(2 ** attempt)
+                        continue
+                raise ClimateDataError(f"Open-Meteo HTTP error: {e}")
+            except Exception as e:
+                if isinstance(e, (ClimateDataError, RateLimitError)):
+                    raise
+                raise ClimateDataError(f"Open-Meteo error: {e}")
+
+        raise last_error or ClimateDataError("Max retries exceeded")
 
     def _parse_response(
         self,
