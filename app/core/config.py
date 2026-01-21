@@ -1,10 +1,12 @@
 """Application configuration using Pydantic Settings."""
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
+
+    model_config = SettingsConfigDict(env_file=".env")
 
     # App
     app_name: str = "SCRI API"
@@ -24,9 +26,6 @@ class Settings(BaseSettings):
     riyadh_lat_max: float = 25.0
     riyadh_lon_min: float = 46.5
     riyadh_lon_max: float = 47.0
-
-    class Config:
-        env_file = ".env"
 
 
 settings = Settings()
