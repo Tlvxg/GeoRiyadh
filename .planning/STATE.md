@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-21)
 
 **Core value:** Accurate Heat Risk Score calculation from real climate data
-**Current focus:** Phase 4 — Risk Calculation (planned, ready for execution)
+**Current focus:** Phase 4 — Risk Calculation (in progress)
 
 ## Current Position
 
 Phase: 4 of 5 (Risk Calculation)
-Plan: 0 of 2 complete
-Status: Plans created, ready to execute
-Last activity: 2026-01-21 — Created 04-01 and 04-02 plans
+Plan: 1 of 2 complete
+Status: In progress
+Last activity: 2026-01-21 — Completed 04-01-PLAN.md (Heat Metrics Calculation)
 
-Progress: ████████░░ 80%
+Progress: █████████░ 90%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
+- Total plans completed: 9
 - Average duration: ~4 minutes
-- Total execution time: ~0.53 hours
+- Total execution time: ~0.62 hours
 
 **By Phase:**
 
@@ -30,9 +30,10 @@ Progress: ████████░░ 80%
 | 1 | 2/2 | ~10m | ~5m |
 | 2 | 3/3 | ~11m | ~3.7m |
 | 3 | 3/3 | ~12m | ~4m |
+| 4 | 1/2 | ~5m | ~5m |
 
 **Recent Trend:**
-- Last 5 plans: 02-03 (4m), 03-01 (3m), 03-02 (5m), 03-03 (4m)
+- Last 5 plans: 03-01 (3m), 03-02 (5m), 03-03 (4m), 04-01 (5m)
 - Trend: Stable velocity
 
 ## Accumulated Context
@@ -56,6 +57,9 @@ Progress: ████████░░ 80%
 | D013 | Coverage-based data quality scoring | >80%=good, 50-80%=partial, <50%=cloudy for LST data | 03-02 |
 | D014 | Cache-through pattern for climate data | DB check first minimizes API calls, fresh data stored immediately | 03-03 |
 | D015 | 24h surface temp, 7d historical TTL | Balance freshness vs API cost based on data update frequency | 03-03 |
+| D016 | Use numpy.polyfit for linear regression | Simple, efficient, already available as dependency | 04-01 |
+| D017 | 30 days minimum for annual average | Prevents skewed averages from partial years | 04-01 |
+| D018 | Trend significant threshold: 0.1C/decade | Standard climatological significance threshold | 04-01 |
 
 ### Pending Todos
 
@@ -69,7 +73,7 @@ None.
 ## Session Continuity
 
 Last session: 2026-01-21
-Stopped at: Completed 03-03-PLAN.md
+Stopped at: Completed 04-01-PLAN.md
 Resume file: None
 
 **Phase 1 Summary:**
@@ -102,3 +106,16 @@ Resume file: None
 - DATA-04: Rate limit handling with retry (complete - 03-01, 03-02)
 - DATA-05: Cache climate data (24h surface, 7d historical) (complete - 03-03)
 - DATA-06: Celsius temperature unit (complete - 03-01, 03-02)
+
+**Phase 4 Summary:**
+- 04-01: Heat metrics calculation (5 tasks) - COMPLETE
+- 04-02: Risk score algorithm - PENDING
+
+**Phase 4 Requirements:**
+- RISK-02: Extreme heat days at thresholds (complete - 04-01)
+- RISK-03: Temperature trend C/decade (complete - 04-01)
+- RISK-07: Heat wave detection (complete - 04-01)
+- RISK-01: 0-100 risk score - PENDING (04-02)
+- RISK-04: UHI adjustment - PENDING (04-02)
+- RISK-05: Confidence level - PENDING (04-02)
+- RISK-06: Risk factors breakdown - PENDING (04-02)
