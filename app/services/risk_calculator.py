@@ -304,3 +304,141 @@ class RiskCalculator:
 
         # Cap at 1.0
         return min(1.0, confidence)
+
+    def _get_health_category(self, score: int) -> tuple[str, str]:
+        """Map score to health impact category.
+
+        Args:
+            score: Risk score 0-100
+
+        Returns:
+            Tuple of (display_name, risk_level)
+        """
+        for (min_score, max_score), (display_name, risk_level) in HEALTH_CATEGORIES.items():
+            if min_score <= score < max_score:
+                return display_name, risk_level
+        # Fallback for score >= 100
+        return "Extreme", "extreme"
+
+    def calculate_risk(
+        self,
+        heat_metrics: "HeatMetrics",
+        surface_temp: "SurfaceTemperatureResult | None" = None
+    ) -> "RiskAssessmentResult":
+        """Calculate complete risk assessment.
+
+        Orchestrates all component calculations, applies weights,
+        and returns a comprehensive risk assessment result.
+
+        Args:
+            heat_metrics: HeatMetrics from HeatMetricsCalculator
+            surface_temp: Optional surface temperature data from Sentinel Hub
+
+        Returns:
+            RiskAssessmentResult with score, category, breakdown, and confidence
+        """
+        # Get years analyzed for heat wave calculation
+        years = heat_metrics.temperature_trend.years_analyzed
+        if years <= 0:
+            years = 1  # Prevent division by zero
+
+        # Calculate each component score
+        heat_score, heat_breakdown = self._score_extreme_heat_frequency(
+            heat_metrics.extreme_heat_days
+        )
+        wave_score, wave_breakdown = self._score_heat_wave_severity(
+            heat_metrics.heat_waves,
+            years
+        )
+        trend_score, trend_breakdown = self._score_temperature_trend(
+            heat_metrics.temperature_trend
+        )
+        surface_score, surface_breakdown = self._score_surface_temperature(
+            surface_temp
+        )
+
+        # Calculate weighted final score
+        weighted_sum = (
+            heat_score * WEIGHTS["extreme_heat_frequency"]
+            + wave_score * WEIGHTS["heat_wave_severity"]
+            + trend_score * WEIGHTS["temperature_trend"]
+            + surface_score * WEIGHTS["surface_temperature"]
+        )
+
+        # Round and clamp to [0, 100]
+        final_score = int(round(max(0, min(100, weighted_sum))))
+
+        # Map to health category
+        health_impact_category, risk_level = self._get_health_category(final_score)
+
+        # Calculate confidence
+        confidence = self._calculate_confidence(heat_metrics, surface_temp)
+
+        # Build comprehensive components breakdown
+        components = {
+            "extreme_heat_frequency": {
+                "weight": WEIGHTS["extreme_heat_frequency"],
+                "weighted_contribution": round(heat_score * WEIGHTS["extreme_heat_frequency"], 1),
+                **heat_breakdown,
+            },
+            "heat_wave_severity": {
+                "weight": WEIGHTS["heat_wave_severity"],
+                "weighted_contribution": round(wave_score * WEIGHTS["heat_wave_severity"], 1),
+                **wave_breakdown,
+            },
+            "temperature_trend": {
+                "weight": WEIGHTS["temperature_trend"],
+                "weighted_contribution": round(trend_score * WEIGHTS["temperature_trend"], 1),
+                **trend_breakdown,
+            },
+            "surface_temperature": {
+                "weight": WEIGHTS["surface_temperature"],
+                "weighted_contribution": round(surface_score * WEIGHTS["surface_temperature"], 1),
+                **surface_breakdown,
+            },
+            "data_quality": heat_metrics.data_quality,
+        }
+
+        return RiskAssessmentResult(
+            score=final_score,
+            risk_level=risk_level,
+            health_impact_category=health_impact_category,
+            confidence=round(confidence, 2),
+            components=components,
+            model_version=MODEL_VERSION,
+        )
+
+
+@dataclass
+class RiskAssessmentResult:
+    """Result of risk calculation.
+
+    Contains the calculated risk score with full breakdown
+    and metadata for audit purposes.
+
+    Attributes:
+        score: Risk score 0-100
+        risk_level: 'low', 'moderate', 'high', 'very_high', 'extreme'
+        health_impact_category: Human-readable category name
+        confidence: Confidence in the assessment (0.0-1.0)
+        components: Detailed breakdown of each component's contribution
+        model_version: Version of the scoring algorithm used
+    """
+    score: int
+    risk_level: str
+    health_impact_category: str
+    confidence: float
+    components: dict[str, Any]
+    model_version: str
+
+
+# Module-level singleton
+_calculator: RiskCalculator | None = None
+
+
+def get_risk_calculator() -> RiskCalculator:
+    """Get the singleton RiskCalculator instance."""
+    global _calculator
+    if _calculator is None:
+        _calculator = RiskCalculator()
+    return _calculator
