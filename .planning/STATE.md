@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-21)
 
 **Core value:** Accurate Heat Risk Score calculation from real climate data
-**Current focus:** Phase 3 — Climate Data (in progress)
+**Current focus:** Phase 3 — Climate Data (complete)
 
 ## Current Position
 
 Phase: 3 of 5 (Climate Data)
-Plan: 2 of 3 complete
-Status: In progress
-Last activity: 2026-01-21 — Completed 03-02-PLAN.md
+Plan: 3 of 3 complete
+Status: Phase complete
+Last activity: 2026-01-21 — Completed 03-03-PLAN.md
 
-Progress: ███████░░░ 70%
+Progress: ████████░░ 80%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: ~4 minutes
-- Total execution time: ~0.47 hours
+- Total execution time: ~0.53 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: ███████░░░ 70%
 |-------|-------|-------|----------|
 | 1 | 2/2 | ~10m | ~5m |
 | 2 | 3/3 | ~11m | ~3.7m |
-| 3 | 2/3 | ~8m | ~4m |
+| 3 | 3/3 | ~12m | ~4m |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (4m), 02-03 (4m), 03-01 (3m), 03-02 (5m)
+- Last 5 plans: 02-03 (4m), 03-01 (3m), 03-02 (5m), 03-03 (4m)
 - Trend: Stable velocity
 
 ## Accumulated Context
@@ -54,6 +54,8 @@ Progress: ███████░░░ 70%
 | D011 | Use Statistical API instead of Process API | Returns JSON directly, avoids TIFF parsing, lower PU consumption | 03-02 |
 | D012 | 5-minute token refresh buffer | Prevents edge cases where token expires mid-request | 03-02 |
 | D013 | Coverage-based data quality scoring | >80%=good, 50-80%=partial, <50%=cloudy for LST data | 03-02 |
+| D014 | Cache-through pattern for climate data | DB check first minimizes API calls, fresh data stored immediately | 03-03 |
+| D015 | 24h surface temp, 7d historical TTL | Balance freshness vs API cost based on data update frequency | 03-03 |
 
 ### Pending Todos
 
@@ -67,7 +69,7 @@ None.
 ## Session Continuity
 
 Last session: 2026-01-21
-Stopped at: Completed 03-02-PLAN.md
+Stopped at: Completed 03-03-PLAN.md
 Resume file: None
 
 **Phase 1 Summary:**
@@ -91,10 +93,12 @@ Resume file: None
 **Phase 3 Summary:**
 - 03-01: Open-Meteo client for historical weather (5 tasks) - COMPLETE
 - 03-02: Sentinel Hub client for surface temperature (6 tasks) - COMPLETE
-- 03-03: Heat risk calculation service - PENDING
+- 03-03: Data storage and caching layer (4 tasks) - COMPLETE
 
 **Phase 3 Requirements:**
-- DATA-01: Historical weather from Open-Meteo (partial - 03-01)
+- DATA-01: Historical weather from Open-Meteo (complete - 03-01)
 - DATA-02: Surface temperature from Sentinel Hub (complete - 03-02)
+- DATA-03: Store temperature data with timestamps/source (complete - 03-03)
 - DATA-04: Rate limit handling with retry (complete - 03-01, 03-02)
+- DATA-05: Cache climate data (24h surface, 7d historical) (complete - 03-03)
 - DATA-06: Celsius temperature unit (complete - 03-01, 03-02)
