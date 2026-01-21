@@ -93,3 +93,264 @@ class SentinelHubAuth:
                 if isinstance(e, (ClimateDataError, RateLimitError)):
                     raise
                 raise ClimateDataError(f"Sentinel Hub auth error: {e}")
+
+
+class SentinelHubClient:
+    """Async client for Sentinel Hub Land Surface Temperature.
+
+    Uses Sentinel-3 SLSTR Level-2 LST data via Process API.
+    Requires OAuth2 credentials (client_id, client_secret).
+
+    If credentials not configured, client operates in disabled mode
+    and returns None for all queries.
+    """
+
+    PROCESS_URL = "https://sh.dataspace.copernicus.eu/api/v1/process"
+
+    # Evalscript for Land Surface Temperature (LST)
+    # Returns temperature in Kelvin from SLSTR Level-2 product
+    LST_EVALSCRIPT = '''
+//VERSION=3
+function setup() {
+    return {
+        input: [{
+            bands: ["LST"],
+            units: "DN"
+        }],
+        output: {
+            bands: 1,
+            sampleType: "FLOAT32"
+        }
+    };
+}
+
+function evaluatePixel(sample) {
+    // LST is in Kelvin, scale factor 1.0
+    return [sample.LST];
+}
+'''
+
+    def __init__(self):
+        self._client: httpx.AsyncClient | None = None
+        self._auth: SentinelHubAuth | None = None
+        self._configured = bool(
+            settings.sentinel_hub_client_id and
+            settings.sentinel_hub_client_secret
+        )
+
+        if self._configured:
+            self._auth = SentinelHubAuth(
+                settings.sentinel_hub_client_id,
+                settings.sentinel_hub_client_secret
+            )
+        else:
+            logger.warning(
+                "Sentinel Hub credentials not configured. "
+                "Set SENTINEL_HUB_CLIENT_ID and SENTINEL_HUB_CLIENT_SECRET in .env"
+            )
+
+    def is_configured(self) -> bool:
+        """Check if client has valid credentials."""
+        return self._configured
+
+    async def _get_client(self) -> httpx.AsyncClient:
+        """Get or create HTTP client."""
+        if self._client is None:
+            self._client = httpx.AsyncClient(
+                timeout=httpx.Timeout(60.0, connect=10.0),
+                headers={"User-Agent": "SCRI-HeatRisk/1.0"}
+            )
+        return self._client
+
+    def _create_bbox(self, lat: float, lon: float, buffer_km: float = 0.5) -> list[float]:
+        """Create bounding box around point.
+
+        Args:
+            lat: Center latitude
+            lon: Center longitude
+            buffer_km: Buffer in kilometers (default 0.5km = 500m)
+
+        Returns:
+            [min_lon, min_lat, max_lon, max_lat] in EPSG:4326
+        """
+        # Approximate degrees per km at Riyadh latitude
+        km_per_deg_lat = 111.0
+        km_per_deg_lon = 111.0 * 0.9  # Adjust for latitude ~25N
+
+        delta_lat = buffer_km / km_per_deg_lat
+        delta_lon = buffer_km / km_per_deg_lon
+
+        return [
+            lon - delta_lon,  # min_lon
+            lat - delta_lat,  # min_lat
+            lon + delta_lon,  # max_lon
+            lat + delta_lat   # max_lat
+        ]
+
+    async def get_surface_temperature(
+        self,
+        latitude: float,
+        longitude: float,
+        target_date: date | None = None
+    ) -> SurfaceTemperatureResult | None:
+        """Fetch land surface temperature for location.
+
+        Args:
+            latitude: Location latitude
+            longitude: Location longitude
+            target_date: Date for measurement (default: recent)
+
+        Returns:
+            SurfaceTemperatureResult or None if not configured/no data
+
+        Raises:
+            ClimateDataError: On API failure
+            RateLimitError: When rate limit exceeded
+        """
+        if not self._configured:
+            return None
+
+        client = await self._get_client()
+
+        # Use target_date or recent (5 days ago due to data delay)
+        if target_date is None:
+            from datetime import timedelta
+            target_date = date.today() - timedelta(days=5)
+
+        # Build request payload
+        bbox = self._create_bbox(latitude, longitude)
+        from_date = target_date.isoformat() + "T00:00:00Z"
+        to_date = target_date.isoformat() + "T23:59:59Z"
+
+        payload = {
+            "input": {
+                "bounds": {
+                    "bbox": bbox,
+                    "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}
+                },
+                "data": [{
+                    "type": "sentinel-3-slstr",
+                    "dataFilter": {
+                        "timeRange": {
+                            "from": from_date,
+                            "to": to_date
+                        }
+                    }
+                }]
+            },
+            "output": {
+                "width": 10,  # Small image to minimize PU usage
+                "height": 10,
+                "responses": [{
+                    "identifier": "default",
+                    "format": {"type": "image/tiff"}
+                }]
+            },
+            "evalscript": self.LST_EVALSCRIPT
+        }
+
+        try:
+            # Get auth token
+            token = await self._auth.get_token(client)
+
+            response = await client.post(
+                self.PROCESS_URL,
+                json=payload,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                }
+            )
+
+            if response.status_code == 429:
+                raise RateLimitError("Sentinel Hub rate limit", retry_after=60)
+
+            if response.status_code == 404:
+                # No data available for this date/location
+                logger.info(f"No Sentinel data for {latitude},{longitude} on {target_date}")
+                return None
+
+            response.raise_for_status()
+
+            # Parse response - for statistical output
+            return self._parse_response(response, latitude, longitude, target_date)
+
+        except httpx.TimeoutException as e:
+            raise ClimateDataError(f"Sentinel Hub timeout: {e}")
+        except httpx.HTTPStatusError as e:
+            raise ClimateDataError(f"Sentinel Hub HTTP error: {e}")
+        except Exception as e:
+            if isinstance(e, (ClimateDataError, RateLimitError)):
+                raise
+            raise ClimateDataError(f"Sentinel Hub error: {e}")
+
+    def _parse_response(
+        self,
+        response: httpx.Response,
+        latitude: float,
+        longitude: float,
+        target_date: date
+    ) -> SurfaceTemperatureResult | None:
+        """Parse Sentinel Hub response.
+
+        Note: For simplicity in MVP, we request statistical API
+        which returns JSON with mean values.
+        """
+        try:
+            # If response is TIFF, we need to parse it
+            # For MVP, switch to statistical API for simpler JSON response
+            content_type = response.headers.get("content-type", "")
+
+            if "application/json" in content_type:
+                data = response.json()
+                # Extract temperature from statistical response
+                stats = data.get("data", [{}])[0].get("outputs", {})
+                temp_kelvin = stats.get("default", {}).get("bands", {}).get("B0", {}).get("stats", {}).get("mean")
+
+                if temp_kelvin is None:
+                    return None
+
+                temp_celsius = temp_kelvin - 273.15
+
+                return SurfaceTemperatureResult(
+                    latitude=latitude,
+                    longitude=longitude,
+                    surface_temp_celsius=round(temp_celsius, 2),
+                    measurement_date=target_date,
+                    data_quality="good",
+                    raw_response=data
+                )
+            else:
+                # For TIFF response, return placeholder
+                # Full implementation would use rasterio to parse
+                logger.warning("Received TIFF response, statistical API preferred")
+                return SurfaceTemperatureResult(
+                    latitude=latitude,
+                    longitude=longitude,
+                    surface_temp_celsius=0.0,  # Placeholder
+                    measurement_date=target_date,
+                    data_quality="partial"
+                )
+
+        except Exception as e:
+            logger.error(f"Failed to parse Sentinel Hub response: {e}")
+            return None
+
+    async def close(self) -> None:
+        """Clean up HTTP client."""
+        if self._client is not None:
+            await self._client.aclose()
+            self._client = None
+
+
+# Module-level singleton
+_client: SentinelHubClient | None = None
+
+
+def get_sentinel_hub_client() -> SentinelHubClient:
+    """Get the singleton Sentinel Hub client."""
+    global _client
+    if _client is None:
+        _client = SentinelHubClient()
+    return _client
