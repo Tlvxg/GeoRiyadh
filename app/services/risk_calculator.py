@@ -266,3 +266,41 @@ class RiskCalculator:
         }
 
         return score, breakdown
+
+    def _calculate_confidence(
+        self,
+        heat_metrics: "HeatMetrics",
+        surface_temp: "SurfaceTemperatureResult | None"
+    ) -> float:
+        """Calculate confidence score (0.0-1.0).
+
+        Confidence based on:
+        - Historical data quality (primary factor)
+        - Surface temperature availability and quality (secondary)
+
+        Args:
+            heat_metrics: HeatMetrics with data_quality field
+            surface_temp: Optional surface temperature result
+
+        Returns:
+            Confidence score between 0.0 and 1.0
+        """
+        # Base confidence from historical data quality
+        data_quality = heat_metrics.data_quality
+        if data_quality == "good":
+            confidence = 0.90  # 30+ years of data
+        elif data_quality == "partial":
+            confidence = 0.80  # 10-30 years of data
+        else:
+            confidence = 0.60  # <10 years of data
+
+        # Bonus for surface temperature data
+        if surface_temp is not None:
+            confidence += 0.05  # +0.05 for having surface temp
+
+            # Additional bonus for good quality surface temp
+            if surface_temp.data_quality == "good":
+                confidence += 0.05
+
+        # Cap at 1.0
+        return min(1.0, confidence)
