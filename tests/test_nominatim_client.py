@@ -69,6 +69,31 @@ class TestNominatimClient:
         assert "SCRI" in client.USER_AGENT
         assert "HeatRisk" in client.USER_AGENT
 
+    @pytest.mark.asyncio
+    async def test_rate_limiting_enforced(self, client):
+        """Test that rate limiting delays requests."""
+        import time
+
+        with patch.object(client, '_get_geolocator') as mock_get:
+            mock_location = MagicMock()
+            mock_location.latitude = 24.7136
+            mock_location.longitude = 46.6753
+            mock_location.address = "Test Address"
+            mock_location.raw = {}
+
+            mock_geolocator = AsyncMock()
+            mock_geolocator.geocode = AsyncMock(return_value=mock_location)
+            mock_get.return_value = mock_geolocator
+
+            # Make two requests
+            start = time.monotonic()
+            await client.geocode("Address 1")
+            await client.geocode("Address 2")
+            elapsed = time.monotonic() - start
+
+            # Should take at least 1 second due to rate limiting
+            assert elapsed >= 1.0
+
 
 class TestGeocodingResult:
     """Tests for GeocodingResult dataclass."""
