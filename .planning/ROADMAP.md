@@ -84,7 +84,7 @@ Plans:
   5. Response includes risk factor breakdown
   6. Heat waves (3+ days >45C) are detected and reported
 **Research**: Unlikely (pure logic, industry benchmarks known from research)
-**Plans**: TBD
+**Plans**: 2 plans created
 
 Plans:
 - [ ] 04-01: Heat metrics calculation (thresholds, trends, heat waves)
@@ -117,7 +117,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation | 2/2 | Complete | 2026-01-21 |
 | 2. Geocoding | 3/3 | Complete | 2026-01-21 |
 | 3. Climate Data | 3/3 | Complete | 2026-01-21 |
-| 4. Risk Calculation | 0/2 | Not started | - |
+| 4. Risk Calculation | 0/2 | Planned | - |
 | 5. API Endpoint | 0/2 | Not started | - |
 
 ---

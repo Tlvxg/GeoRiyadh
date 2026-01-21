@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-01-21)
 
 **Core value:** Accurate Heat Risk Score calculation from real climate data
-**Current focus:** Phase 3 — Climate Data (complete)
+**Current focus:** Phase 4 — Risk Calculation (planned, ready for execution)
 
 ## Current Position
 
-Phase: 3 of 5 (Climate Data)
-Plan: 3 of 3 complete
-Status: Phase complete
-Last activity: 2026-01-21 — Completed 03-03-PLAN.md
+Phase: 4 of 5 (Risk Calculation)
+Plan: 0 of 2 complete
+Status: Plans created, ready to execute
+Last activity: 2026-01-21 — Created 04-01 and 04-02 plans
 
 Progress: ████████░░ 80%
 
