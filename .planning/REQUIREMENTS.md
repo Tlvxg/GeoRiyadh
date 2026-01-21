@@ -18,12 +18,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Climate Data
 
-- [ ] **DATA-01**: System fetches 40-year historical weather data from Open-Meteo
-- [ ] **DATA-02**: System fetches surface temperature from Sentinel Hub satellite data
-- [ ] **DATA-03**: System stores temperature data with timestamps and source tracking
-- [ ] **DATA-04**: System handles API rate limits gracefully (retry with backoff)
-- [ ] **DATA-05**: System caches climate data to minimize API calls (24h surface temp, 7d historical)
-- [ ] **DATA-06**: System converts all temperatures to Celsius on ingestion
+- [x] **DATA-01**: System fetches 40-year historical weather data from Open-Meteo
+- [x] **DATA-02**: System fetches surface temperature from Sentinel Hub satellite data
+- [x] **DATA-03**: System stores temperature data with timestamps and source tracking
+- [x] **DATA-04**: System handles API rate limits gracefully (retry with backoff)
+- [x] **DATA-05**: System caches climate data to minimize API calls (24h surface temp, 7d historical)
+- [x] **DATA-06**: System converts all temperatures to Celsius on ingestion
 
 ### Risk Calculation
 
@@ -101,12 +101,12 @@ Which phases cover which requirements. Updated by create-roadmap.
 | GEO-04 | Phase 2 | Complete |
 | GEO-05 | Phase 2 | Complete |
 | GEO-06 | Phase 2 | Complete |
-| DATA-01 | Phase 3 | Pending |
-| DATA-02 | Phase 3 | Pending |
-| DATA-03 | Phase 3 | Pending |
-| DATA-04 | Phase 3 | Pending |
-| DATA-05 | Phase 3 | Pending |
-| DATA-06 | Phase 3 | Pending |
+| DATA-01 | Phase 3 | Complete |
+| DATA-02 | Phase 3 | Complete |
+| DATA-03 | Phase 3 | Complete |
+| DATA-04 | Phase 3 | Complete |
+| DATA-05 | Phase 3 | Complete |
+| DATA-06 | Phase 3 | Complete |
 | RISK-01 | Phase 4 | Pending |
 | RISK-02 | Phase 4 | Pending |
 | RISK-03 | Phase 4 | Pending |
@@ -132,4 +132,4 @@ Which phases cover which requirements. Updated by create-roadmap.
 
 ---
 *Requirements defined: 2026-01-21*
-*Last updated: 2026-01-21 after Phase 2 completion*
+*Last updated: 2026-01-21 after Phase 3 completion*

@@ -12,7 +12,7 @@ Build a backend API that calculates Heat Risk Scores for Riyadh properties. The 
 
 - [x] **Phase 1: Foundation** - Database schema and project setup
 - [x] **Phase 2: Geocoding** - Address to coordinates with caching
-- [ ] **Phase 3: Climate Data** - Weather and satellite data integration
+- [x] **Phase 3: Climate Data** - Weather and satellite data integration
 - [ ] **Phase 4: Risk Calculation** - Heat Risk Score algorithm
 - [ ] **Phase 5: API Endpoint** - REST API exposure
 
@@ -68,9 +68,9 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 03-01: Open-Meteo client for historical weather
-- [ ] 03-02: Sentinel Hub client for surface temperature
-- [ ] 03-03: Data storage and caching layer
+- [x] 03-01: Open-Meteo client for historical weather
+- [x] 03-02: Sentinel Hub client for surface temperature
+- [x] 03-03: Data storage and caching layer
 
 ### Phase 4: Risk Calculation
 **Goal**: Calculate Heat Risk Score from climate data
@@ -116,10 +116,10 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-01-21 |
 | 2. Geocoding | 3/3 | Complete | 2026-01-21 |
-| 3. Climate Data | 0/3 | Not started | - |
+| 3. Climate Data | 3/3 | Complete | 2026-01-21 |
 | 4. Risk Calculation | 0/2 | Not started | - |
 | 5. API Endpoint | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-01-21*
-*Last updated: 2026-01-21 after Phase 2 completion*
+*Last updated: 2026-01-21 after Phase 3 completion*
