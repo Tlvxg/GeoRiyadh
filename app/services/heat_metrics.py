@@ -115,6 +115,9 @@ class HeatMetrics:
 
 
 import math
+from collections import defaultdict
+
+import numpy as np
 
 
 class HeatMetricsCalculator:
@@ -192,4 +195,89 @@ class HeatMetricsCalculator:
             avg_days_above_45c_per_year=above_45 / years,
             avg_days_above_48c_per_year=above_48 / years,
             avg_days_above_50c_per_year=above_50 / years,
+        )
+
+    def calculate_trend(
+        self,
+        daily_temps: list[DailyTemperature]
+    ) -> TemperatureTrend:
+        """Calculate temperature trend over the analysis period.
+
+        Uses linear regression on annual max temperature averages.
+        Requires at least 10 years of data for meaningful trend.
+
+        Args:
+            daily_temps: List of daily temperature records.
+
+        Returns:
+            TemperatureTrend with warming rate and significance indicator.
+        """
+        # Filter out NaN values
+        valid_temps = [
+            t for t in daily_temps
+            if not math.isnan(t.temp_max_celsius)
+        ]
+
+        if not valid_temps:
+            return TemperatureTrend(
+                warming_rate_per_decade=0.0,
+                baseline_avg_max=0.0,
+                recent_avg_max=0.0,
+                years_analyzed=0,
+                trend_significant=False,
+            )
+
+        # Group temperatures by year and calculate annual averages
+        by_year: dict[int, list[float]] = defaultdict(list)
+        for t in valid_temps:
+            by_year[t.date.year].append(t.temp_max_celsius)
+
+        # Calculate annual average max temperatures
+        annual_avgs: dict[int, float] = {
+            year: sum(temps) / len(temps)
+            for year, temps in by_year.items()
+            if len(temps) >= 30  # Require at least 30 days for meaningful annual avg
+        }
+
+        years_analyzed = len(annual_avgs)
+
+        if years_analyzed < 2:
+            # Not enough data for trend
+            avg_temp = sum(t.temp_max_celsius for t in valid_temps) / len(valid_temps)
+            return TemperatureTrend(
+                warming_rate_per_decade=0.0,
+                baseline_avg_max=avg_temp,
+                recent_avg_max=avg_temp,
+                years_analyzed=years_analyzed,
+                trend_significant=False,
+            )
+
+        # Prepare data for linear regression
+        sorted_years = sorted(annual_avgs.keys())
+        x = np.array([y - sorted_years[0] for y in sorted_years])  # Years from start
+        y = np.array([annual_avgs[yr] for yr in sorted_years])
+
+        # Linear regression: y = mx + b
+        # Using numpy polyfit with degree 1
+        slope, intercept = np.polyfit(x, y, 1)
+
+        # Convert slope from C/year to C/decade
+        warming_rate_per_decade = float(slope * 10)
+
+        # Calculate baseline (first decade) and recent (last decade) averages
+        first_decade_years = sorted_years[:min(10, len(sorted_years))]
+        last_decade_years = sorted_years[-min(10, len(sorted_years)):]
+
+        baseline_avg_max = sum(annual_avgs[y] for y in first_decade_years) / len(first_decade_years)
+        recent_avg_max = sum(annual_avgs[y] for y in last_decade_years) / len(last_decade_years)
+
+        # Trend is significant if warming > 0.1C/decade
+        trend_significant = abs(warming_rate_per_decade) > 0.1
+
+        return TemperatureTrend(
+            warming_rate_per_decade=warming_rate_per_decade,
+            baseline_avg_max=baseline_avg_max,
+            recent_avg_max=recent_avg_max,
+            years_analyzed=years_analyzed,
+            trend_significant=trend_significant,
         )
