@@ -116,6 +116,7 @@ class HeatMetrics:
 
 import math
 from collections import defaultdict
+from datetime import timedelta
 
 import numpy as np
 
@@ -280,4 +281,70 @@ class HeatMetricsCalculator:
             recent_avg_max=recent_avg_max,
             years_analyzed=years_analyzed,
             trend_significant=trend_significant,
+        )
+
+    def detect_heat_waves(
+        self,
+        daily_temps: list[DailyTemperature],
+        threshold_celsius: float = 45.0,
+        min_consecutive_days: int = 3
+    ) -> list[HeatWave]:
+        """Detect heat wave events.
+
+        A heat wave is defined as min_consecutive_days or more consecutive days
+        where temp_max_celsius exceeds the threshold.
+
+        Args:
+            daily_temps: List of daily temperature records.
+            threshold_celsius: Temperature threshold for heat wave (default: 45C).
+            min_consecutive_days: Minimum consecutive days (default: 3).
+
+        Returns:
+            List of detected HeatWave events, sorted by start date.
+        """
+        # Filter out NaN values and sort by date
+        valid_temps = sorted(
+            [t for t in daily_temps if not math.isnan(t.temp_max_celsius)],
+            key=lambda t: t.date
+        )
+
+        if not valid_temps:
+            return []
+
+        heat_waves: list[HeatWave] = []
+        streak: list[DailyTemperature] = []
+
+        for i, temp in enumerate(valid_temps):
+            is_hot = temp.temp_max_celsius >= threshold_celsius
+
+            # Check if this day is consecutive with the streak
+            is_consecutive = (
+                len(streak) == 0 or
+                (temp.date - streak[-1].date) == timedelta(days=1)
+            )
+
+            if is_hot and is_consecutive:
+                streak.append(temp)
+            else:
+                # Streak broken - record heat wave if long enough
+                if len(streak) >= min_consecutive_days:
+                    heat_waves.append(self._create_heat_wave(streak))
+                # Start new streak if current day is hot
+                streak = [temp] if is_hot else []
+
+        # Handle streak at end of data
+        if len(streak) >= min_consecutive_days:
+            heat_waves.append(self._create_heat_wave(streak))
+
+        return heat_waves
+
+    def _create_heat_wave(self, streak: list[DailyTemperature]) -> HeatWave:
+        """Create a HeatWave object from a streak of hot days."""
+        temps = [t.temp_max_celsius for t in streak]
+        return HeatWave(
+            start_date=streak[0].date,
+            end_date=streak[-1].date,
+            duration_days=len(streak),
+            peak_temp_celsius=max(temps),
+            avg_temp_celsius=sum(temps) / len(temps),
         )
