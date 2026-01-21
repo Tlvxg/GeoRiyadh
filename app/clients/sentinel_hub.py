@@ -106,6 +106,7 @@ class SentinelHubClient:
     """
 
     PROCESS_URL = "https://sh.dataspace.copernicus.eu/api/v1/process"
+    STATISTICAL_URL = "https://sh.dataspace.copernicus.eu/api/v1/statistics"
 
     # Evalscript for Land Surface Temperature (LST)
     # Returns temperature in Kelvin from SLSTR Level-2 product
@@ -193,7 +194,9 @@ function evaluatePixel(sample) {
         longitude: float,
         target_date: date | None = None
     ) -> SurfaceTemperatureResult | None:
-        """Fetch land surface temperature for location.
+        """Fetch land surface temperature for location using Statistical API.
+
+        Uses Statistical API to get mean LST value, avoiding TIFF parsing.
 
         Args:
             latitude: Location latitude
@@ -217,7 +220,6 @@ function evaluatePixel(sample) {
             from datetime import timedelta
             target_date = date.today() - timedelta(days=5)
 
-        # Build request payload
         bbox = self._create_bbox(latitude, longitude)
         from_date = target_date.isoformat() + "T00:00:00Z"
         to_date = target_date.isoformat() + "T23:59:59Z"
@@ -238,23 +240,30 @@ function evaluatePixel(sample) {
                     }
                 }]
             },
-            "output": {
-                "width": 10,  # Small image to minimize PU usage
-                "height": 10,
-                "responses": [{
-                    "identifier": "default",
-                    "format": {"type": "image/tiff"}
-                }]
+            "aggregation": {
+                "timeRange": {
+                    "from": from_date,
+                    "to": to_date
+                },
+                "aggregationInterval": {"of": "P1D"},
+                "evalscript": self.LST_EVALSCRIPT
             },
-            "evalscript": self.LST_EVALSCRIPT
+            "calculations": {
+                "default": {
+                    "statistics": {
+                        "default": {
+                            "percentiles": {"k": [50]}
+                        }
+                    }
+                }
+            }
         }
 
         try:
-            # Get auth token
             token = await self._auth.get_token(client)
 
             response = await client.post(
-                self.PROCESS_URL,
+                self.STATISTICAL_URL,
                 json=payload,
                 headers={
                     "Authorization": f"Bearer {token}",
@@ -267,14 +276,13 @@ function evaluatePixel(sample) {
                 raise RateLimitError("Sentinel Hub rate limit", retry_after=60)
 
             if response.status_code == 404:
-                # No data available for this date/location
                 logger.info(f"No Sentinel data for {latitude},{longitude} on {target_date}")
                 return None
 
             response.raise_for_status()
+            data = response.json()
 
-            # Parse response - for statistical output
-            return self._parse_response(response, latitude, longitude, target_date)
+            return self._parse_statistical_response(data, latitude, longitude, target_date)
 
         except httpx.TimeoutException as e:
             raise ClimateDataError(f"Sentinel Hub timeout: {e}")
@@ -285,56 +293,62 @@ function evaluatePixel(sample) {
                 raise
             raise ClimateDataError(f"Sentinel Hub error: {e}")
 
-    def _parse_response(
+    def _parse_statistical_response(
         self,
-        response: httpx.Response,
+        data: dict,
         latitude: float,
         longitude: float,
         target_date: date
     ) -> SurfaceTemperatureResult | None:
-        """Parse Sentinel Hub response.
-
-        Note: For simplicity in MVP, we request statistical API
-        which returns JSON with mean values.
-        """
+        """Parse Statistical API response."""
         try:
-            # If response is TIFF, we need to parse it
-            # For MVP, switch to statistical API for simpler JSON response
-            content_type = response.headers.get("content-type", "")
+            # Navigate response structure
+            stats_data = data.get("data", [])
+            if not stats_data:
+                return None
 
-            if "application/json" in content_type:
-                data = response.json()
-                # Extract temperature from statistical response
-                stats = data.get("data", [{}])[0].get("outputs", {})
-                temp_kelvin = stats.get("default", {}).get("bands", {}).get("B0", {}).get("stats", {}).get("mean")
+            outputs = stats_data[0].get("outputs", {})
+            default_output = outputs.get("default", {})
+            bands = default_output.get("bands", {})
+            b0_stats = bands.get("B0", {}).get("stats", {})
 
-                if temp_kelvin is None:
-                    return None
+            # Get mean or median (p50)
+            temp_kelvin = b0_stats.get("mean") or b0_stats.get("percentiles", {}).get("50.0")
 
-                temp_celsius = temp_kelvin - 273.15
+            if temp_kelvin is None or temp_kelvin == 0:
+                return None
 
-                return SurfaceTemperatureResult(
-                    latitude=latitude,
-                    longitude=longitude,
-                    surface_temp_celsius=round(temp_celsius, 2),
-                    measurement_date=target_date,
-                    data_quality="good",
-                    raw_response=data
-                )
+            temp_celsius = temp_kelvin - 273.15
+
+            # Check sample count for data quality
+            sample_count = b0_stats.get("sampleCount", 0)
+            no_data_count = b0_stats.get("noDataCount", 0)
+            total = sample_count + no_data_count
+
+            if total > 0:
+                coverage = sample_count / total
+                if coverage >= 0.8:
+                    quality = "good"
+                elif coverage >= 0.5:
+                    quality = "partial"
+                else:
+                    quality = "cloudy"
             else:
-                # For TIFF response, return placeholder
-                # Full implementation would use rasterio to parse
-                logger.warning("Received TIFF response, statistical API preferred")
-                return SurfaceTemperatureResult(
-                    latitude=latitude,
-                    longitude=longitude,
-                    surface_temp_celsius=0.0,  # Placeholder
-                    measurement_date=target_date,
-                    data_quality="partial"
-                )
+                quality = "unknown"
+                coverage = 0
+
+            return SurfaceTemperatureResult(
+                latitude=latitude,
+                longitude=longitude,
+                surface_temp_celsius=round(temp_celsius, 2),
+                measurement_date=target_date,
+                cloud_coverage=1 - coverage if total > 0 else None,
+                data_quality=quality,
+                raw_response=data
+            )
 
         except Exception as e:
-            logger.error(f"Failed to parse Sentinel Hub response: {e}")
+            logger.error(f"Failed to parse Sentinel Hub stats: {e}")
             return None
 
     async def close(self) -> None:
