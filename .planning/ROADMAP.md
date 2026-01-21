@@ -11,7 +11,7 @@ Build a backend API that calculates Heat Risk Scores for Riyadh properties. The 
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
 - [x] **Phase 1: Foundation** - Database schema and project setup
-- [ ] **Phase 2: Geocoding** - Address to coordinates with caching
+- [x] **Phase 2: Geocoding** - Address to coordinates with caching
 - [ ] **Phase 3: Climate Data** - Weather and satellite data integration
 - [ ] **Phase 4: Risk Calculation** - Heat Risk Score algorithm
 - [ ] **Phase 5: API Endpoint** - REST API exposure
@@ -49,9 +49,9 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 02-01: Nominatim client with rate limiting
-- [ ] 02-02: Address normalization and caching
-- [ ] 02-03: Google Maps fallback and validation
+- [x] 02-01: Nominatim client with rate limiting
+- [x] 02-02: Address normalization and caching
+- [x] 02-03: Google Maps fallback and validation
 
 ### Phase 3: Climate Data
 **Goal**: Fetch and store weather data from external APIs
@@ -115,11 +115,11 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete | 2026-01-21 |
-| 2. Geocoding | 0/3 | Not started | - |
+| 2. Geocoding | 3/3 | Complete | 2026-01-21 |
 | 3. Climate Data | 0/3 | Not started | - |
 | 4. Risk Calculation | 0/2 | Not started | - |
 | 5. API Endpoint | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-01-21*
-*Last updated: 2026-01-21 after Phase 1 completion*
+*Last updated: 2026-01-21 after Phase 2 completion*

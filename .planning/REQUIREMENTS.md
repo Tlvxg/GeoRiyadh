@@ -9,12 +9,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Geocoding
 
-- [ ] **GEO-01**: System geocodes Riyadh addresses to coordinates via Nominatim
-- [ ] **GEO-02**: System accepts both Arabic and transliterated English addresses
-- [ ] **GEO-03**: System normalizes addresses before geocoding
-- [ ] **GEO-04**: System caches geocoding results permanently to avoid re-fetching
-- [ ] **GEO-05**: System falls back to Google Maps API when Nominatim fails
-- [ ] **GEO-06**: System validates coordinates are within Riyadh bounding box
+- [x] **GEO-01**: System geocodes Riyadh addresses to coordinates via Nominatim
+- [x] **GEO-02**: System accepts both Arabic and transliterated English addresses
+- [x] **GEO-03**: System normalizes addresses before geocoding
+- [x] **GEO-04**: System caches geocoding results permanently to avoid re-fetching
+- [x] **GEO-05**: System falls back to Google Maps API when Nominatim fails
+- [x] **GEO-06**: System validates coordinates are within Riyadh bounding box
 
 ### Climate Data
 
@@ -95,12 +95,12 @@ Which phases cover which requirements. Updated by create-roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| GEO-01 | Phase 2 | Pending |
-| GEO-02 | Phase 2 | Pending |
-| GEO-03 | Phase 2 | Pending |
-| GEO-04 | Phase 2 | Pending |
-| GEO-05 | Phase 2 | Pending |
-| GEO-06 | Phase 2 | Pending |
+| GEO-01 | Phase 2 | Complete |
+| GEO-02 | Phase 2 | Complete |
+| GEO-03 | Phase 2 | Complete |
+| GEO-04 | Phase 2 | Complete |
+| GEO-05 | Phase 2 | Complete |
+| GEO-06 | Phase 2 | Complete |
 | DATA-01 | Phase 3 | Pending |
 | DATA-02 | Phase 3 | Pending |
 | DATA-03 | Phase 3 | Pending |
@@ -132,4 +132,4 @@ Which phases cover which requirements. Updated by create-roadmap.
 
 ---
 *Requirements defined: 2026-01-21*
-*Last updated: 2026-01-21 after Phase 1 completion*
+*Last updated: 2026-01-21 after Phase 2 completion*
