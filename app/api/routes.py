@@ -1,9 +1,10 @@
 """FastAPI routes for the Heat Risk Score API."""
 
 import logging
+from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from fastapi.responses import JSONResponse
 
 from app.api.dependencies import GeocodingDep, RiskAssessmentDep
@@ -27,6 +28,7 @@ router = APIRouter(prefix="/api/v1", tags=["assessment"])
 @router.post("/assess", response_model=AssessResponse)
 async def assess_property(
     request: AssessRequest,
+    response: Response,
     geocoding_service: GeocodingDep,
     risk_service: RiskAssessmentDep,
 ) -> AssessResponse:
@@ -54,14 +56,30 @@ async def assess_property(
     # Step 2: Parse property_id
     property_id = UUID(geocode_result.property_id)
 
-    # Step 3: Calculate risk assessment
+    # Step 3: Calculate risk assessment (with 24h caching)
     assessment = await risk_service.assess_property(
         property_id=property_id,
         latitude=geocode_result.latitude,
         longitude=geocode_result.longitude,
+        cache_hours=24,
     )
 
-    # Step 4: Build response
+    # Step 4: Determine cache status and set headers
+    # Use timezone-aware calculation for accuracy
+    now = datetime.now(timezone.utc)
+    calculated_at = assessment.calculated_at
+    # Handle both naive and aware datetimes
+    if calculated_at.tzinfo is None:
+        calculated_at = calculated_at.replace(tzinfo=timezone.utc)
+    age_seconds = (now - calculated_at).total_seconds()
+
+    # If calculated more than 1 second ago, it's a cached result
+    is_cache_hit = age_seconds > 1.0
+    response.headers["X-Cache"] = "HIT" if is_cache_hit else "MISS"
+    if is_cache_hit:
+        response.headers["X-Assessment-Age-Seconds"] = str(int(age_seconds))
+
+    # Step 5: Build response
     # Extract extreme heat days from components
     components = assessment.components
     extreme_heat_days = []
