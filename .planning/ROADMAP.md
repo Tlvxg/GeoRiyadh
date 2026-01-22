@@ -101,7 +101,7 @@ Plans:
   4. Requests are rate limited per client
   5. Repeated assessments for same address return cached results
 **Research**: Unlikely (standard FastAPI patterns)
-**Plans**: TBD
+**Plans**: 2 plans created
 
 Plans:
 - [ ] 05-01: FastAPI routes and error handling
@@ -118,7 +118,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Geocoding | 3/3 | Complete | 2026-01-21 |
 | 3. Climate Data | 3/3 | Complete | 2026-01-21 |
 | 4. Risk Calculation | 2/2 | Complete | 2026-01-21 |
-| 5. API Endpoint | 0/2 | Not started | - |
+| 5. API Endpoint | 0/2 | Planned | - |
 
 ---
 *Roadmap created: 2026-01-21*
