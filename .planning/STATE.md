@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-01-21)
 ## Current Position
 
 Phase: 5 of 5 (API Endpoints)
-Plan: 1 of 1 complete
+Plan: 2 of 2 complete
 Status: PROJECT COMPLETE
-Last activity: 2026-01-22 — Completed 05-01-PLAN.md (API Routes)
+Last activity: 2026-01-22 — Completed 05-02-PLAN.md (Rate Limiting)
 
 Progress: ████████████ 100% (All phases complete!)
 
@@ -31,10 +31,10 @@ Progress: ████████████ 100% (All phases complete!)
 | 2 | 3/3 | ~11m | ~3.7m |
 | 3 | 3/3 | ~12m | ~4m |
 | 4 | 2/2 | ~11m | ~5.5m |
-| 5 | 1/1 | ~5m | ~5m |
+| 5 | 2/2 | ~9m | ~4.5m |
 
 **Recent Trend:**
-- Last 5 plans: 03-03 (4m), 04-01 (5m), 04-02 (6m), 05-01 (5m)
+- Last 5 plans: 04-01 (5m), 04-02 (6m), 05-01 (5m), 05-02 (4m)
 - Trend: Stable velocity
 
 ## Accumulated Context
@@ -65,6 +65,8 @@ Progress: ████████████ 100% (All phases complete!)
 | D020 | Riyadh-specific benchmarks for normalization | 45C threshold common, 30-90 days/year typical range | 04-02 |
 | D021 | Confidence based on data quality | More data = more confidence (0.60-0.90 base + bonuses) | 04-02 |
 | D022 | Exception handlers at app level, not router | FastAPI APIRouter doesn't support exception_handler method | 05-01 |
+| D023 | In-memory sliding window rate limiting for MVP | Simple for single-instance, production should use Redis | 05-02 |
+| D024 | 1 second threshold for cache HIT detection | Assessment calculated >1s ago came from cache | 05-02 |
 
 ### Pending Todos
 
@@ -79,7 +81,7 @@ None.
 ## Session Continuity
 
 Last session: 2026-01-22
-Stopped at: Completed 05-01-PLAN.md
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None
 
 **Phase 1 Summary:**
@@ -128,15 +130,20 @@ Resume file: None
 
 **Phase 5 Summary:**
 - 05-01: API routes and exception handling (5 tasks) - COMPLETE
+- 05-02: Rate limiting and response caching (5 tasks) - COMPLETE
 
 **Phase 5 Requirements:**
 - API-01: POST /assess endpoint (complete - 05-01)
 - API-02: GET /health with DB check (complete - 05-01)
 - API-03: Exception handling to HTTP codes (complete - 05-01)
+- API-04: Rate limiting 60 req/min per IP (complete - 05-02)
+- API-05: Response caching with cache headers (complete - 05-02)
 
 ## Project Complete
 
-All 5 phases and 11 plans have been successfully executed:
-- 173 tests passing
+All 5 phases and 12 plans have been successfully executed:
+- 188 tests passing
 - Full API ready at `/api/v1/assess` and `/api/v1/health`
-- Production-ready with proper error handling and CORS
+- Rate limiting protects against abuse (60 req/min per IP)
+- Response caching reduces redundant calculations
+- Production-ready with proper error handling, CORS, and rate limiting
