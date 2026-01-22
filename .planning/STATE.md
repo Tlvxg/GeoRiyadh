@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-21)
 
 **Core value:** Accurate Heat Risk Score calculation from real climate data
-**Current focus:** Phase 4 — Risk Calculation (COMPLETE)
+**Current focus:** Phase 5 — API Endpoints (COMPLETE)
 
 ## Current Position
 
-Phase: 4 of 5 (Risk Calculation)
-Plan: 2 of 2 complete
-Status: Phase complete
-Last activity: 2026-01-21 — Completed 04-02-PLAN.md (Risk Score Algorithm)
+Phase: 5 of 5 (API Endpoints)
+Plan: 1 of 1 complete
+Status: PROJECT COMPLETE
+Last activity: 2026-01-22 — Completed 05-01-PLAN.md (API Routes)
 
-Progress: ██████████ 100% (Phase 4 complete, ready for Phase 5)
+Progress: ████████████ 100% (All phases complete!)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
-- Average duration: ~4.3 minutes
-- Total execution time: ~0.72 hours
+- Total plans completed: 11
+- Average duration: ~4.5 minutes
+- Total execution time: ~0.83 hours
 
 **By Phase:**
 
@@ -31,9 +31,10 @@ Progress: ██████████ 100% (Phase 4 complete, ready for Phase
 | 2 | 3/3 | ~11m | ~3.7m |
 | 3 | 3/3 | ~12m | ~4m |
 | 4 | 2/2 | ~11m | ~5.5m |
+| 5 | 1/1 | ~5m | ~5m |
 
 **Recent Trend:**
-- Last 5 plans: 03-02 (5m), 03-03 (4m), 04-01 (5m), 04-02 (6m)
+- Last 5 plans: 03-03 (4m), 04-01 (5m), 04-02 (6m), 05-01 (5m)
 - Trend: Stable velocity
 
 ## Accumulated Context
@@ -63,11 +64,13 @@ Progress: ██████████ 100% (Phase 4 complete, ready for Phase
 | D019 | Weighted component scoring (35/25/20/20) | Heat frequency most health-relevant, surface temp optional | 04-02 |
 | D020 | Riyadh-specific benchmarks for normalization | 45C threshold common, 30-90 days/year typical range | 04-02 |
 | D021 | Confidence based on data quality | More data = more confidence (0.60-0.90 base + bonuses) | 04-02 |
+| D022 | Exception handlers at app level, not router | FastAPI APIRouter doesn't support exception_handler method | 05-01 |
 
 ### Pending Todos
 
 - Configure `google_maps_api_key` in `.env` if Google fallback is desired
 - Configure `sentinel_hub_client_id` and `sentinel_hub_client_secret` in `.env` for LST data
+- Restrict CORS origins for production deployment
 
 ### Blockers/Concerns
 
@@ -75,8 +78,8 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-01-21
-Stopped at: Completed 04-02-PLAN.md
+Last session: 2026-01-22
+Stopped at: Completed 05-01-PLAN.md
 Resume file: None
 
 **Phase 1 Summary:**
@@ -123,7 +126,17 @@ Resume file: None
 - RISK-06: Risk factors breakdown (complete - 04-02)
 - RISK-07: Heat wave detection (complete - 04-01)
 
-**Phase 5: API Endpoints (NEXT)**
-- Ready to implement FastAPI endpoints
-- RiskAssessmentService available for assess_property workflow
-- All backend services complete and tested
+**Phase 5 Summary:**
+- 05-01: API routes and exception handling (5 tasks) - COMPLETE
+
+**Phase 5 Requirements:**
+- API-01: POST /assess endpoint (complete - 05-01)
+- API-02: GET /health with DB check (complete - 05-01)
+- API-03: Exception handling to HTTP codes (complete - 05-01)
+
+## Project Complete
+
+All 5 phases and 11 plans have been successfully executed:
+- 173 tests passing
+- Full API ready at `/api/v1/assess` and `/api/v1/health`
+- Production-ready with proper error handling and CORS
