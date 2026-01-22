@@ -45,11 +45,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### API Endpoint
 
-- [ ] **API-01**: POST /assess accepts address and returns risk assessment
-- [ ] **API-02**: GET /health returns service health status
-- [ ] **API-03**: System returns meaningful error messages (not raw API errors)
-- [ ] **API-04**: System rate limits requests per client
-- [ ] **API-05**: System caches responses to avoid redundant calculations
+- [x] **API-01**: POST /assess accepts address and returns risk assessment
+- [x] **API-02**: GET /health returns service health status
+- [x] **API-03**: System returns meaningful error messages (not raw API errors)
+- [x] **API-04**: System rate limits requests per client
+- [x] **API-05**: System caches responses to avoid redundant calculations
 
 ## v2 Requirements
 
@@ -119,11 +119,11 @@ Which phases cover which requirements. Updated by create-roadmap.
 | DB-03 | Phase 1 | Complete |
 | DB-04 | Phase 1 | Complete |
 | DB-05 | Phase 1 | Complete |
-| API-01 | Phase 5 | Pending |
-| API-02 | Phase 5 | Pending |
-| API-03 | Phase 5 | Pending |
-| API-04 | Phase 5 | Pending |
-| API-05 | Phase 5 | Pending |
+| API-01 | Phase 5 | Complete |
+| API-02 | Phase 5 | Complete |
+| API-03 | Phase 5 | Complete |
+| API-04 | Phase 5 | Complete |
+| API-05 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 29 total
@@ -132,4 +132,4 @@ Which phases cover which requirements. Updated by create-roadmap.
 
 ---
 *Requirements defined: 2026-01-21*
-*Last updated: 2026-01-21 after Phase 4 completion*
+*Last updated: 2026-01-22 after Phase 5 completion*

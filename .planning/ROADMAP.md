@@ -14,7 +14,7 @@ Build a backend API that calculates Heat Risk Scores for Riyadh properties. The 
 - [x] **Phase 2: Geocoding** - Address to coordinates with caching
 - [x] **Phase 3: Climate Data** - Weather and satellite data integration
 - [x] **Phase 4: Risk Calculation** - Heat Risk Score algorithm
-- [ ] **Phase 5: API Endpoint** - REST API exposure
+- [x] **Phase 5: API Endpoint** - REST API exposure
 
 ## Phase Details
 
@@ -104,8 +104,8 @@ Plans:
 **Plans**: 2 plans created
 
 Plans:
-- [ ] 05-01: FastAPI routes and error handling
-- [ ] 05-02: Rate limiting and response caching
+- [x] 05-01: FastAPI routes and error handling
+- [x] 05-02: Rate limiting and response caching
 
 ## Progress
 
@@ -118,8 +118,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Geocoding | 3/3 | Complete | 2026-01-21 |
 | 3. Climate Data | 3/3 | Complete | 2026-01-21 |
 | 4. Risk Calculation | 2/2 | Complete | 2026-01-21 |
-| 5. API Endpoint | 0/2 | Planned | - |
+| 5. API Endpoint | 2/2 | Complete | 2026-01-22 |
 
 ---
 *Roadmap created: 2026-01-21*
-*Last updated: 2026-01-21 after Phase 4 completion*
+*Last updated: 2026-01-22 after Phase 5 completion*
