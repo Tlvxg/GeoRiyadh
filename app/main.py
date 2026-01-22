@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.middleware import RateLimitMiddleware
 from app.api.routes import router
 from app.core.config import settings
 from app.core.exceptions import (
@@ -27,13 +28,20 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# CORS middleware
+# CORS middleware (outermost)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # Restrict in production
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+# Rate limiting middleware (after CORS, before routes)
+app.add_middleware(
+    RateLimitMiddleware,
+    requests_per_minute=60,  # 1 request per second average
+    exempt_paths=["/health", "/docs", "/openapi.json", "/redoc"],
 )
 
 # Include API router
