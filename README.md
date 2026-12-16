@@ -46,8 +46,8 @@ Address → Geocoding → Climate Data → Risk Calculation → Score + Breakdow
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/geoRiyadh.git
-cd geoRiyadh
+git clone https://github.com/Tlvxg/GeoRiyadh.git
+cd GeoRiyadh
 
 # Create virtual environment
 python -m venv venv
@@ -512,3 +512,7 @@ MIT License - see [LICENSE](LICENSE) for details.
 *Shipped in 2 days: 5 phases, 12 plans, 188 tests*
 
 </div>
+
+## How it was built
+
+This project was built with an AI coding agent (Claude Code) using a spec-driven workflow. Each milestone was broken into phases, and every phase has a written plan, a summary and a verification step. They are kept in [`.planning/`](./.planning) so you can follow how the project went from requirements to a tested API.
